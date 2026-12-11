@@ -1,0 +1,24 @@
+#! /usr/bin/env bash
+
+width=80
+
+script_name="$(basename "$0")"
+msg="Put a wrapped version of the current clipboard entry on the clipboard.
+
+Usage: $script_name [width=$width]"
+
+if [ "$1" == '--help' ] || [ $# -gt 2 ]; then
+    echo "$usage" >&2
+
+    if [ $# -gt 2 ]; then
+        exit 1
+    fi
+fi
+
+if [ -n "$1" ]; then
+    width="$1"
+fi
+
+echo "$width"
+
+cb-paste | fold -sw "$width" | cb-copy
