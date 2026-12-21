@@ -1,0 +1,43 @@
+#! /usr/bin/env bash
+
+script_name="$(basename "$0")"
+help_msg="Change the first matched integer in each matched file's name by the given amount.
+
+'offset' is an integer, positive or negative.
+'pattern' is a pattern for find's -iname option.
+
+Usage: $script_name <directory> <pattern> <offset>"
+
+if [ $# -ne 3 ]; then
+    echo "$help_msg" >&2
+
+    exit 1
+fi
+
+if [ "$3" -ne "$3" ]; then
+    echo "'$3' is not an integer!" >&2
+
+    exit 1
+fi
+
+target_dir="$1"
+pattern="$2"
+offset="$3"
+
+files="$(find "$target_dir" -regextype posix-extended -iname "$2" -and -regex '.*\d+.*' |
+              sort)"
+
+IFS="
+"
+for file in $files; do
+    dir="$(dirname "$file")"
+    name="$(basename "$file")"
+    index="$(echo "$name" |
+                  grep --perl-regexp --only-matching '[0-9]+')"
+    new_index="$((index + offset))"
+
+    new_name="$(echo "$name" | sed -E "s/$index/$new_index/")"
+
+    mv "$dir/$name" "$dir/$new_name"
+done
+unset IFS
